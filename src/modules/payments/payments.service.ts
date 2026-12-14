@@ -84,7 +84,7 @@ const createCheckoutSessionInDB = async (
       rentalOrderId: order.id,
       customerId: userId,
     },
-    success_url: `${baseUrl}/payment?success=true&order_id=${order.id}`,
+    success_url: `${baseUrl}/payment?success=true&session_id={CHECKOUT_SESSION_ID}&order_id=${order.id}`,
     cancel_url: `${baseUrl}/payment?cancel=true&order_id=${order.id}`,
   });
 
