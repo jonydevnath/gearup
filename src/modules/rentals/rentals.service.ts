@@ -1,6 +1,7 @@
 import { orderStatus } from "../../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
 import { IRentalsPayload } from "./rentals.interface";
+import { assertCustomerMayUpdateRentalStatus } from "./rentalStatusAuthorization";
 
 const allowedRentalTransitions: Record<orderStatus, orderStatus[]> = {
   PLACED: ["CONFIRMED", "CANCELLED"],
@@ -161,11 +162,11 @@ const updateRentalStatusInDB = async (
   });
 
   if (user.role === "CUSTOMER") {
-    if (newStatus !== "CANCELLED" || rentalOrder.customerId !== user.id) {
-      throw new Error(
-        "Customers can only cancel their own rental orders.",
-      );
-    }
+    assertCustomerMayUpdateRentalStatus(
+      rentalOrder.customerId,
+      user.id,
+      newStatus,
+    );
   } else if (
     user.role !== "ADMIN" &&
     rentalOrder.rentalOrderItems.some(
