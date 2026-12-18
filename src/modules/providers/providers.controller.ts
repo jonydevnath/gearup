@@ -91,6 +91,26 @@ const getProviderOrders = catchAsync(
   },
 );
 
+const getProviderGears = catchAsync(
+  async (req: Request, res: Response, _next: NextFunction) => {
+    const page = Number(req.query.page ?? 1);
+    const limit = Number(req.query.limit ?? 10);
+    const result = await providersService.getProviderGearsFromDB(
+      req.user!.id,
+      page,
+      limit,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Provider gear inventory retrieved successfully",
+      data: result.data,
+      meta: result.meta,
+    });
+  },
+);
+
 const getAllGearsFilter = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const query = req.query;
@@ -127,6 +147,7 @@ export const providersController = {
   updateGear,
   deleteGear,
   getProviderOrders,
+  getProviderGears,
   getAllGearsFilter,
   getGearById,
 };

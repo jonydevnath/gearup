@@ -115,6 +115,44 @@ const getProviderOrdersFromDB = async (providerId: string) => {
   });
 };
 
+const getProviderGearsFromDB = async (
+  providerId: string,
+  page: number,
+  limit: number,
+) => {
+  if (
+    !providerId ||
+    !Number.isInteger(page) ||
+    page < 1 ||
+    !Number.isInteger(limit) ||
+    limit < 1
+  ) {
+    throw new Error("Provider ID, page, and limit must be valid.");
+  }
+
+  const where: Prisma.GearItemsWhereInput = { providerId };
+  const [gearItems, total] = await prisma.$transaction([
+    prisma.gearItems.findMany({
+      where,
+      take: limit,
+      skip: (page - 1) * limit,
+      orderBy: { createdAt: "desc" },
+      include: { category: true },
+    }),
+    prisma.gearItems.count({ where }),
+  ]);
+
+  return {
+    data: gearItems,
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
+};
+
 const getAllGearsFilterInDB = async (query: IGearQuery) => {
   // 1. Pagination & Sorting setup
   const limit = query.limit ? Number(query.limit) : 10;
@@ -285,6 +323,7 @@ export const providersService = {
   updateGearInDB,
   deleteGearInDB,
   getProviderOrdersFromDB,
+  getProviderGearsFromDB,
   getAllGearsFilterInDB,
   getGearByIdFromDB,
 };

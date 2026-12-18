@@ -16,6 +16,7 @@ router.patch(
   auth(Role.PROVIDER, Role.ADMIN),
   providersController.deleteGear,
 );
+router.get("/gear", auth(Role.PROVIDER), providersController.getProviderGears);
 
 router.get(
   "/orders",
