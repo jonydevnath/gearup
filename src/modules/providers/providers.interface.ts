@@ -5,6 +5,7 @@ export interface IGearPayload {
   description: string;
   dailyRate: number;
   stockQuantity: number;
+  isAvailable?: boolean;
 }
 
 export interface IGearQuery {

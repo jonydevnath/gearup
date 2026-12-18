@@ -48,29 +48,6 @@ const updateGearInDB = async (
   return result;
 };
 
-const deleteGearInDB = async (
-  gearId: string,
-  user: { id: string; role: Role },
-) => {
-  const gearItem = await prisma.gearItems.findUniqueOrThrow({
-    where: { id: gearId },
-  });
-
-  const isOwner = gearItem.providerId === user.id;
-  const isAdmin = user.role === Role.ADMIN;
-
-  if (!isOwner && !isAdmin) {
-    throw new Error("You are not authorized to delete this gear!");
-  }
-
-  const result = await prisma.gearItems.update({
-    where: { id: gearId },
-    data: { isAvailable: false },
-  });
-
-  return result;
-};
-
 const getProviderOrdersFromDB = async (providerId: string) => {
   return prisma.rentalOrders.findMany({
     where: {
@@ -321,7 +298,6 @@ const getGearByIdFromDB = async (id: string) => {
 export const providersService = {
   addGearInDB,
   updateGearInDB,
-  deleteGearInDB,
   getProviderOrdersFromDB,
   getProviderGearsFromDB,
   getAllGearsFilterInDB,

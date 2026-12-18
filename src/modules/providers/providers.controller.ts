@@ -54,24 +54,31 @@ const updateGear = catchAsync(
   },
 );
 
-const deleteGear = catchAsync(
+const updateGearAvailability = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const user = req.user;
     const gearId = req.params.gearId;
+    const { isAvailable } = req.body;
 
     if (!gearId) {
       throw new Error("Gear Id Required In Params");
     }
 
-    await providersService.deleteGearInDB(
+    if (typeof isAvailable !== "boolean") {
+      throw new Error("A valid gear availability status is required.");
+    }
+
+    const result = await providersService.updateGearInDB(
       gearId as string,
+      { isAvailable },
       user as { id: string; role: Role },
     );
 
     sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Gear deleted successfully",
+      message: `Gear ${isAvailable ? "enabled" : "disabled"} successfully`,
+      data: { result },
     });
   },
 );
@@ -145,7 +152,7 @@ const getGearById = catchAsync(
 export const providersController = {
   addGear,
   updateGear,
-  deleteGear,
+  updateGearAvailability,
   getProviderOrders,
   getProviderGears,
   getAllGearsFilter,

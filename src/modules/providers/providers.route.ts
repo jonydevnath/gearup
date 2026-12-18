@@ -14,7 +14,7 @@ router.put(
 router.patch(
   "/gear/:gearId",
   auth(Role.PROVIDER, Role.ADMIN),
-  providersController.deleteGear,
+  providersController.updateGearAvailability,
 );
 router.get("/gear", auth(Role.PROVIDER), providersController.getProviderGears);
 
